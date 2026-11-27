@@ -1,49 +1,122 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="card">
-  <h2>Add student</h2>
-  <form method="post" action="{{ url_for('add') }}">
-    <label>Name
-      <input type="text" name="name" placeholder="e.g. Maria Santos">
-    </label>
-    <div class="row">
-      <label>Score 1 <input type="text" name="score1" inputmode="decimal"></label>
-      <label>Score 2 <input type="text" name="score2" inputmode="decimal"></label>
-      <label>Score 3 (optional) <input type="text" name="score3" inputmode="decimal"></label>
+<div class="dashboard">
+  <form class="panel add-panel" method="post" action="{{ url_for('add') }}">
+    <div class="panel-heading">
+      <span class="eyebrow">GRADEBOOK</span>
+      <h2>Add a student</h2>
     </div>
-    <p class="hint">Scores must be 0&ndash;{{ '%g'|format(max_score) }}. At least two are required.
-      Average = sum of scores &divide; number of scores. Pass if average &ge; {{ '%g'|format(threshold) }}.</p>
-    <button type="submit">Add student</button>
-  </form>
-</section>
 
-<section class="card">
-  <h2>Students ({{ students|length }})</h2>
-  {% if students %}
-  <table>
-    <thead><tr><th>#</th><th>Name</th><th>Scores</th><th>Average</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-    {% for s in students %}
-      <tr>
-        <td>{{ loop.index }}</td>
-        <td>{{ s.name }}</td>
-        <td>{{ s.scores | map('round', 2) | join(', ') }}</td>
-        <td>{{ '%.2f'|format(s.calculate_average()) }}</td>
-        <td><span class="badge {{ s.get_status()|lower }}">{{ s.get_status() }}</span></td>
-        <td>
-          <form method="post" action="{{ url_for('remove', index=loop.index0) }}">
-            <button class="link" type="submit">Remove</button>
-          </form>
-        </td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  <form method="post" action="{{ url_for('reset') }}">
-    <button class="danger" type="submit">Clear all</button>
+    <label class="field-label" for="student-name">Name</label>
+    <input class="text-input" id="student-name" type="text" name="name" placeholder="e.g. Maria Santos">
+
+    <fieldset class="scores-fieldset">
+      <legend>Scores</legend>
+      <div class="score-fields">
+        <label>
+          <span class="visually-hidden">Score 1</span>
+          <input class="text-input score-input" type="text" name="score1" inputmode="decimal" placeholder="Score 1" aria-label="Score 1">
+        </label>
+        <label>
+          <span class="visually-hidden">Score 2</span>
+          <input class="text-input score-input" type="text" name="score2" inputmode="decimal" placeholder="Score 2" aria-label="Score 2">
+        </label>
+        <label>
+          <span class="visually-hidden">Score 3 (optional)</span>
+          <input class="text-input score-input" type="text" name="score3" inputmode="decimal" placeholder="Optional" aria-label="Score 3 (optional)">
+        </label>
+      </div>
+      <p class="field-hint">Scores from 0 to {{ '%g'|format(max_score) }}. At least two are required.</p>
+    </fieldset>
+
+    <div class="grading-note">
+      <span>Passing average</span>
+      <strong>{{ '%g'|format(threshold) }} or higher</strong>
+    </div>
+    <button class="primary-button" type="submit">Add student</button>
   </form>
-  {% else %}
-    <p>No students yet. Add one above.</p>
-  {% endif %}
-</section>
+
+  <section class="panel roster-panel" aria-labelledby="roster-title">
+    {% set stats = namespace(total=0, passing=0) %}
+    {% for student in students %}
+      {% set average = student.calculate_average() %}
+      {% set stats.total = stats.total + average %}
+      {% if average >= threshold %}
+        {% set stats.passing = stats.passing + 1 %}
+      {% endif %}
+    {% endfor %}
+
+    <div class="roster-heading">
+      <div>
+        <span class="eyebrow">CLASS OVERVIEW</span>
+        <h2 id="roster-title">Students ({{ students|length }})</h2>
+        {% if students %}
+          <p class="roster-summary">
+            Class average <strong>{{ '%.2f'|format(stats.total / students|length) }}</strong>
+            <span class="summary-divider" aria-hidden="true"></span>
+            <strong>{{ stats.passing }}</strong> of {{ students|length }} passing
+          </p>
+        {% else %}
+          <p class="roster-summary">No grades recorded yet</p>
+        {% endif %}
+      </div>
+      {% if students %}
+        <form method="post" action="{{ url_for('reset') }}">
+          <button class="text-button clear-button" type="submit">Clear roster</button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if students %}
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="number-column" scope="col">#</th>
+              <th scope="col">Name</th>
+              <th scope="col">Scores</th>
+              <th scope="col">Average</th>
+              <th scope="col">Status</th>
+              <th class="actions-column" scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for s in students %}
+            {% set average = s.calculate_average() %}
+            <tr>
+              <td class="number-column muted">{{ loop.index }}</td>
+              <td class="student-name">{{ s.name }}</td>
+              <td class="scores-cell">{{ s.scores | map('round', 2) | join(' · ') }}</td>
+              <td>
+                <div class="average-cell">
+                  <strong>{{ '%.2f'|format(average) }}</strong>
+                  <span class="average-track" aria-hidden="true">
+                    <span class="average-fill {{ 'pass' if average >= threshold else 'fail' }}" style="width: {{ [average, 100]|min }}%"></span>
+                    <span class="passing-mark" style="left: {{ threshold }}%"></span>
+                  </span>
+                </div>
+              </td>
+              <td><span class="badge {{ s.get_status()|lower }}">{{ s.get_status() }}</span></td>
+              <td class="actions-column">
+                <form method="post" action="{{ url_for('remove', index=loop.index0) }}">
+                  <button class="text-button remove-button" type="submit" aria-label="Remove {{ s.name }}">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="roster-footer">
+        <span>Pass mark is an average of <strong>{{ '%g'|format(threshold) }}</strong> or higher</span>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true"></span>
+        <h3>Your roster is empty</h3>
+        <p>Add a student with at least two scores and their average and status will appear here.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}

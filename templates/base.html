@@ -3,15 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
   <title>{% block title %}Student Grade Management{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header><h1>Student Grade Management System</h1></header>
-  <main>
+  <header class="site-header">
+    <div class="header-inner">
+      <h1>Student Grade Management System</h1>
+      <p>BSIT WMT 4-2 <span aria-hidden="true">&middot;</span> Group 3</p>
+    </div>
+  </header>
+  <main class="page-shell">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}
-        <div class="flash {{ category }}">{{ message }}</div>
+        <div class="flash {{ category }}" role="status">{{ message }}</div>
       {% endfor %}
     {% endwith %}
     {% block content %}{% endblock %}

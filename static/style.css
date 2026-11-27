@@ -1,18 +1,555 @@
-body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f4f6f9;color:#222;margin:0}
-header{background:#1f3a5f;color:#fff;padding:1rem 2rem}
-header h1{margin:0;font-size:1.4rem}
-main{max-width:820px;margin:1.5rem auto;padding:0 1rem}
-.card{background:#fff;border-radius:8px;padding:1rem 1.5rem;margin-bottom:1.2rem;box-shadow:0 1px 3px rgba(0,0,0,.1)}
-label{display:block;font-weight:600;margin-bottom:.6rem}
-input{display:block;width:100%;box-sizing:border-box;padding:.5rem;margin-top:.25rem;border:1px solid #bbb;border-radius:4px}
-.row{display:flex;gap:1rem}.row label{flex:1}
-.hint{font-size:.85rem;color:#555}
-button{background:#1f3a5f;color:#fff;border:0;padding:.5rem 1rem;border-radius:4px;cursor:pointer}
-button.danger{background:#b00020;margin-top:.8rem}
-button.link{background:none;color:#b00020;padding:0}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:.5rem;border-bottom:1px solid #e3e3e3}
-.badge{padding:.15rem .6rem;border-radius:999px;font-size:.85rem;font-weight:600}
-.badge.pass{background:#d8f3dc;color:#1b5e20}.badge.fail{background:#fde0e0;color:#b00020}
-.flash{padding:.7rem 1rem;border-radius:6px;margin-bottom:1rem}
-.flash.success{background:#d8f3dc;color:#1b5e20}.flash.error{background:#fde0e0;color:#b00020}
+:root {
+  color-scheme: light;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #141c2b;
+  background: #f5f6f8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ink: #141c2b;
+  --muted: #5a6476;
+  --faint: #8a93a3;
+  --surface: #f5f6f8;
+  --panel: #fff;
+  --line: #e3e6eb;
+  --brand: #1e3a5f;
+  --brand-hover: #16304f;
+  --pass: #1d7348;
+  --pass-soft: #e5f3eb;
+  --fail: #b42318;
+  --fail-soft: #fdeceb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.site-header {
+  background: var(--brand);
+  color: #fff;
+}
+
+.header-inner {
+  display: flex;
+  max-width: 1280px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin: 0 auto;
+  padding: 18px 32px;
+}
+
+.header-inner h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.header-inner p {
+  margin: 0;
+  color: rgb(255 255 255 / 75%);
+  font-size: 14px;
+}
+
+.page-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(270px, 320px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 24px;
+}
+
+.panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.add-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+}
+
+.panel-heading {
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  color: var(--faint);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+h2 {
+  margin: 5px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.field-label,
+.scores-fieldset legend {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.text-input {
+  width: 100%;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: none;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.text-input::placeholder {
+  color: var(--faint);
+}
+
+.text-input:focus-visible {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgb(30 58 95 / 12%);
+}
+
+#student-name {
+  margin-top: 7px;
+  padding: 0 12px;
+}
+
+.scores-fieldset {
+  min-width: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.scores-fieldset legend {
+  margin-bottom: 8px;
+}
+
+.score-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.score-input {
+  padding: 0 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.field-hint {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.grading-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.grading-note strong {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.primary-button {
+  min-height: 40px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--brand);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.primary-button:hover {
+  background: var(--brand-hover);
+}
+
+.primary-button:active {
+  transform: scale(0.98);
+}
+
+.primary-button:focus-visible,
+.text-button:focus-visible {
+  outline: 3px solid rgb(30 58 95 / 25%);
+  outline-offset: 2px;
+}
+
+.roster-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.roster-summary {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.roster-summary strong {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-divider {
+  display: inline-block;
+  height: 13px;
+  margin: 0 10px;
+  border-left: 1px solid var(--line);
+  vertical-align: -2px;
+}
+
+.text-button {
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.clear-button,
+.remove-button {
+  color: var(--fail);
+}
+
+.clear-button:hover,
+.remove-button:hover {
+  background: var(--fail-soft);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th,
+td {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  background: rgb(245 246 248 / 65%);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+td {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 24px;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 18px;
+}
+
+.number-column {
+  width: 42px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.student-name {
+  max-width: 210px;
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.scores-cell {
+  font-variant-numeric: tabular-nums;
+}
+
+.average-cell {
+  display: flex;
+  min-width: 115px;
+  align-items: center;
+  gap: 10px;
+}
+
+.average-cell strong {
+  width: 42px;
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.average-track {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 6px;
+  overflow: visible;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.average-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.average-fill.pass {
+  background: var(--brand);
+}
+
+.average-fill.fail {
+  background: var(--fail);
+}
+
+.passing-mark {
+  position: absolute;
+  top: -3px;
+  height: 12px;
+  border-left: 1px solid var(--ink);
+  opacity: 0.45;
+}
+
+.badge {
+  display: inline-flex;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.badge.pass {
+  background: var(--pass-soft);
+  color: var(--pass);
+}
+
+.badge.fail {
+  background: var(--fail-soft);
+  color: var(--fail);
+}
+
+.actions-column {
+  width: 75px;
+  text-align: right;
+}
+
+.actions-column form {
+  margin: 0;
+}
+
+.roster-footer {
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.roster-footer strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.empty-state {
+  padding: 54px 24px 58px;
+  text-align: center;
+}
+
+.empty-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  margin: 0 auto 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.empty-icon::after {
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--faint);
+  content: "";
+}
+
+.empty-state h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.empty-state p {
+  max-width: 320px;
+  margin: 6px auto 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.flash {
+  margin-bottom: 18px;
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.flash.success {
+  border-color: #c9e8d5;
+  background: var(--pass-soft);
+  color: var(--pass);
+}
+
+.flash.error {
+  border-color: #f4d0cd;
+  background: var(--fail-soft);
+  color: var(--fail);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 900px) {
+  .page-shell {
+    padding: 24px;
+  }
+
+  .dashboard {
+    grid-template-columns: minmax(245px, 0.8fr) minmax(0, 1.6fr);
+    gap: 16px;
+  }
+
+  .add-panel {
+    padding: 20px;
+  }
+
+  .roster-heading {
+    align-items: flex-start;
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 18px;
+  }
+}
+
+@media (max-width: 700px) {
+  .header-inner {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 16px 20px;
+  }
+
+  .page-shell {
+    padding: 20px;
+  }
+
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .add-panel {
+    padding: 20px;
+  }
+
+  .grading-note {
+    margin-top: 22px;
+  }
+}
+
+@media (max-width: 420px) {
+  .page-shell {
+    padding: 14px;
+  }
+
+  .roster-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 18px 16px;
+  }
+
+  .roster-heading form {
+    align-self: flex-start;
+  }
+
+  .roster-summary {
+    font-size: 13px;
+  }
+
+  .summary-divider {
+    margin: 0 6px;
+  }
+}
