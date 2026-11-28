@@ -84,5 +84,5 @@ python -m unittest -v      # runs test_models.py and test_app.py
 - `debug=True` is for local development only.
 
 ## Contributors
-- Mikyla A. Lanorio (mikyla25) – Project setup, system testing, and worked on the README
+- Mikyla A. Lanorio (mikyla25) – Project setup, Core Functionality, System Testing
 - Nicollette A. Lasquite (nicollettel11) - UI design, CSS styling, Responsive Layout, System Testing
