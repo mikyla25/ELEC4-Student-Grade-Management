@@ -86,3 +86,4 @@ python -m unittest -v      # runs test_models.py and test_app.py
 ## Contributors
 - Mikyla A. Lanorio (mikyla25) – Project setup, Core Functionality, System Testing
 - Nicollette A. Lasquite (nicollettel11) - UI design, CSS styling, Responsive Layout, System Testing
+- Eldrian S. Aspa (yoboigin) - Quality Assurance (QA), System Testing, and Live Demonstration
